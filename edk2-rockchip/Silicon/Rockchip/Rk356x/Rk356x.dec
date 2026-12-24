@@ -87,6 +87,11 @@
   # Lowest CPU voltage (uV) the firmware will program, whatever the OPP table
   # says. 0 means no floor.
   gRk356xTokenSpaceGuid.PcdCpuVoltageUVolMin|0|UINT32|0x00000086
+  # TSADC hardware over-temperature shutdown, in milli-Celsius. 0 means off.
+  gRk356xTokenSpaceGuid.PcdTsadcShutTemp|0|UINT32|0x00000087
+  # TRUE: signal the PMIC through the TSADC_SHUT pin; FALSE: reset via the CRU.
+  gRk356xTokenSpaceGuid.PcdTsadcShutGpio|FALSE|BOOLEAN|0x00000088
+  gRk356xTokenSpaceGuid.PcdTsadcShutPolarityHigh|FALSE|BOOLEAN|0x00000089
   # Pcds for UART
   gRk356xTokenSpaceGuid.PcdUart3Status|0|UINT8|0x00000090
   gRk356xTokenSpaceGuid.PcdUart4Status|0|UINT8|0x00000091
