@@ -17,8 +17,10 @@ sdcard: uefi
 	parted -s sdcard.img unit s mkpart uboot 20480s 15MiB
 
 	for board in $(BOARDS); do							\
+		idblock=idblock.bin;							\
+		[ -r $${board}_idblock.bin ] && idblock=$${board}_idblock.bin; \
 		cp sdcard.img $${board}_EFI.img;				\
-		dd if=idblock.bin of=$${board}_EFI.img 			\
+		dd if=$${idblock} of=$${board}_EFI.img 			\
 		    seek=64 conv=notrunc;						\
 		dd if=$${board}_EFI.itb of=$${board}_EFI.img	\
 		    seek=20480 conv=notrunc;					\
@@ -34,7 +36,7 @@ release: sdcard
 clean:
 	rm -rf Build
 	rm -f bl31_*.bin
-	rm -f idblock.bin
+	rm -f *idblock.bin
 	rm -f *.itb
 	rm -f .uefitools_done
 	rm -f *_EFI.img *_EFI.img.gz
