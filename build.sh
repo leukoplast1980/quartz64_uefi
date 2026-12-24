@@ -39,9 +39,12 @@ build_uefi() {
 }
 
 build_idblock() {
-	echo " => Building idblock.bin"
+	miniall_ini=$1
+	output=$2
+	DDR=$(grep '^Path1=.*_ddr_' ${RKBIN}/RKBOOT/${miniall_ini} | cut -d = -f 2-)
+	echo " => Building ${output} (${DDR})"
 	FLASHFILES="FlashHead.bin FlashData.bin FlashBoot.bin"
-	rm -f idblock.bin rk35*_ddr_*.bin rk356x_usbplug*.bin UsbHead.bin ${FLASHFILES}
+	rm -f ${output} rk35*_ddr_*.bin rk356x_usbplug*.bin UsbHead.bin ${FLASHFILES}
 
 	# Default DDR image uses 1.5M baud. Patch it to use 115200 to match UEFI first.
 	cat `pwd`/${RKBIN}/tools/ddrbin_param.txt					 		\
@@ -54,10 +57,10 @@ build_idblock() {
 
 	# Create idblock.bin
 	echo " => Calling boot_merger"
-	(cd ${RKBIN} && ./tools/boot_merger RKBOOT/${MINIALL_INI})
+	(cd ${RKBIN} && ./tools/boot_merger RKBOOT/${miniall_ini})
 	echo " => Calling boot_merger unpack"
 	./${RKBIN}/tools/boot_merger unpack -i ${RKBIN}/rk356x_spl_loader_*.bin -o .
-	cat ${FLASHFILES} > idblock.bin
+	cat ${FLASHFILES} > ${output}
 	git restore ${RKBIN}/${DDR}
 
 	# Cleanup
@@ -80,7 +83,6 @@ build_fit() {
 fetch_deps
 
 BL31=$(grep '^PATH=.*_bl31_' ${RKBIN}/RKTRUST/${TRUST_INI} | cut -d = -f 2-)
-DDR=$(grep '^Path1=.*_ddr_' ${RKBIN}/RKBOOT/${MINIALL_INI} | cut -d = -f 2-)
 
 test -r ${RKBIN}/${BL31} || (echo "${RKBIN}/${BL31} not found"; false)
 . edk2/edksetup.sh
@@ -128,8 +130,8 @@ for board in ${RKUEFIBOARDS}; do
 	esac
 done
 
-build_idblock
+build_idblock ${MINIALL_INI} idblock.bin
 
 echo
-ls -l `pwd`/idblock.bin `pwd`/*_EFI.itb
+ls -l `pwd`/*idblock.bin `pwd`/*_EFI.itb
 echo
