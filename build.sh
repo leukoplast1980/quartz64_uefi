@@ -118,6 +118,8 @@ for board in ${RKUEFIBOARDS}; do
 	ZERO-3W)
 		build_uefi Radxa Zero-3W
 		build_fit Zero-3W rk3566-radxa-zero-3w
+		# Radxa and Rockchip use the RK3566 DDR loader (1056 MHz) here
+		build_idblock RK3566MINIALL.ini ZERO-3W_idblock.bin
 		;;
 	ODROID-M1S)
 		build_uefi HardKernel Odroid-M1S
