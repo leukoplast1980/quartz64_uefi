@@ -25,7 +25,9 @@
 [LibraryClasses]
   BaseLib
   DebugLib
+  GpioLib
   IoLib
+  PcdLib
   TimerLib
   UefiDriverEntryPoint
   UefiBootServicesTableLib
@@ -33,6 +35,9 @@
 [Protocols]
 
 [FixedPcd]
+  gRk356xTokenSpaceGuid.PcdTsadcShutTemp
+  gRk356xTokenSpaceGuid.PcdTsadcShutGpio
+  gRk356xTokenSpaceGuid.PcdTsadcShutPolarityHigh
 
 [Guids]
 
