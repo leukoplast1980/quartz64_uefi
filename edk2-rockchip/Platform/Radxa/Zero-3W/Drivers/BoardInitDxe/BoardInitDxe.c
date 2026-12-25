@@ -52,6 +52,8 @@
 #define PMIC_LDO7_ON_VSEL       0xd8
 #define PMIC_LDO8_ON_VSEL       0xda
 #define PMIC_LDO9_ON_VSEL       0xdc
+#define PMIC_SYS_CFG1           0xf2
+#define  PMIC_CLK32KOUT2_EN     BIT7
 
 /*
  * CPU_GRF registers
@@ -144,6 +146,15 @@ BoardInitPmic (
   PmicWrite (PMIC_POWER_EN1, 0xff); /* LDO1, LDO2, LDO3, LDO4 */
   PmicWrite (PMIC_POWER_EN2, 0xee); /* LDO6, LDO7, LDO8 */
   PmicWrite (PMIC_POWER_EN3, 0x33); /* LDO9, BOOST */
+
+  /*
+   * 32 kHz clock for the AIC8800 Wi-Fi (sdio-pwrseq "ext_clock" = rk817
+   * clkout2). Not every OS can enable it, so switch it on here.
+   */
+  if (!EFI_ERROR (PmicRead (PMIC_SYS_CFG1, &Value))) {
+    PmicWrite (PMIC_SYS_CFG1, Value | PMIC_CLK32KOUT2_EN);
+    DEBUG ((DEBUG_INFO, "PMIC: clkout2 0x%02X -> 0x%02X\n", Value, Value | PMIC_CLK32KOUT2_EN));
+  }
 }
 
 EFI_STATUS
