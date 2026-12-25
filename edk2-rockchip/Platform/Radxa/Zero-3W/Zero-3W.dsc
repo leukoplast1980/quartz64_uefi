@@ -108,6 +108,14 @@
   gRk356xTokenSpaceGuid.PcdCpuVoltageUVolMin|1025000
 
   #
+  # Hardware thermal shutdown as in mainline/Radxa: 95 C, TSADC_SHUT pin to
+  # the PMIC (hw-tshut-mode = 1), active low (hw-tshut-polarity = 0).
+  #
+  gRk356xTokenSpaceGuid.PcdTsadcShutTemp|95000
+  gRk356xTokenSpaceGuid.PcdTsadcShutGpio|TRUE
+  gRk356xTokenSpaceGuid.PcdTsadcShutPolarityHigh|FALSE
+
+  #
   # The ZERO 3 boards use the RK3566T, which is limited to 1416 MHz.
   #
   gRk356xTokenSpaceGuid.PcdCpuMaxClockMhz|1416
