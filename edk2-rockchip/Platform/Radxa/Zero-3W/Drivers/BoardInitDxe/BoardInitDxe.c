@@ -29,6 +29,7 @@
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/BaseCryptLib.h>
+#include <Library/SerialPortLib.h>
 
 #include <IndustryStandard/Rk356x.h>
 #include <IndustryStandard/Rk356xCru.h>
@@ -78,6 +79,12 @@
 #define EDP_PHY_GRF_BASE                      0xFDCB0000UL
 #define EDP_PHY_GRF_CON0                      (EDP_PHY_GRF_BASE + 0x0000)
 #define EDP_PHY_GRF_CON10                     (EDP_PHY_GRF_BASE + 0x0028)
+
+/*
+ * OTP layout as read by U-Boot's rk3568 checkboard()
+ */
+#define OTP_CPU_CODE_OFFSET                   0x02
+#define OTP_PERFORMANCE_OFFSET                0x22
 
 STATIC
 EFI_STATUS
@@ -166,6 +173,30 @@ BoardInitPmic (
   }
 }
 
+/*
+ * ZERO 3W boards ship with either an RK3566 or an RK3566T. Report which
+ * one, the same way U-Boot does (performance byte, low nibble = T).
+ */
+STATIC
+VOID
+BoardPrintSocVariant (
+  VOID
+  )
+{
+  UINT8 CpuCode[2];
+  UINT8 Performance;
+  CHAR8 Buffer[64];
+  UINTN Length;
+
+  OtpRead (OTP_CPU_CODE_OFFSET, sizeof (CpuCode), CpuCode);
+  OtpRead (OTP_PERFORMANCE_OFFSET, sizeof (Performance), &Performance);
+
+  Length = AsciiSPrint (Buffer, sizeof (Buffer), "SoC: RK%02x%02x%a (OTP performance 0x%02x)\r\n",
+                        CpuCode[0], CpuCode[1], (Performance & 0x0F) != 0 ? "T" : "",
+                        Performance);
+  SerialPortWrite ((UINT8 *)Buffer, Length);
+}
+
 EFI_STATUS
 EFIAPI
 BoardInitDriverEntryPoint (
@@ -205,6 +236,8 @@ BoardInitDriverEntryPoint (
   MmioWrite32 (EDP_PHY_GRF_CON0, 0x0FF10FF1U);
   /* Enable VO power domain for display */
   MmioWrite32 (PMU_PWR_GATE_SFTCON, PMU_PD_VO_DWN_ENA << 16);
+
+  BoardPrintSocVariant ();
 
   /* Configure MULTI-PHY 0 and 1 for USB3 mode (combphy1 feeds the USB 3.0 host port) */
   MultiPhySetMode (0, MULTIPHY_MODE_USB3);
