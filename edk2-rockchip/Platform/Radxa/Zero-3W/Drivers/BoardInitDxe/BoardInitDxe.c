@@ -69,6 +69,15 @@
  */
 #define PMU_NOC_AUTO_CON0                     (PMU_BASE + 0x0070)
 #define PMU_NOC_AUTO_CON1                     (PMU_BASE + 0x0074)
+#define PMU_PWR_GATE_SFTCON                   (PMU_BASE + 0x00A0)
+#define  PMU_PD_VO_DWN_ENA                    BIT7
+
+/*
+ * eDP PHY (unused on this board)
+ */
+#define EDP_PHY_GRF_BASE                      0xFDCB0000UL
+#define EDP_PHY_GRF_CON0                      (EDP_PHY_GRF_BASE + 0x0000)
+#define EDP_PHY_GRF_CON10                     (EDP_PHY_GRF_BASE + 0x0028)
 
 STATIC
 EFI_STATUS
@@ -186,6 +195,16 @@ BoardInitDriverEntryPoint (
   MmioWrite32 (GRF_CPU_COREPVTPLL_CON0,
                ((CORE_PVTPLL_RING_LENGTH_SEL_MASK | CORE_PVTPLL_OSC_EN | CORE_PVTPLL_START) << 16) |
                (5U << CORE_PVTPLL_RING_LENGTH_SEL_SHIFT) | CORE_PVTPLL_OSC_EN | CORE_PVTPLL_START);
+
+  /*
+   * The remaining SoC setup that mainline U-Boot does in its rk3568
+   * arch_cpu_init() but the Rockchip SPL does not.
+   */
+  /* Disable eDP phy by default */
+  MmioWrite32 (EDP_PHY_GRF_CON10, 0x00070007U);
+  MmioWrite32 (EDP_PHY_GRF_CON0, 0x0FF10FF1U);
+  /* Enable VO power domain for display */
+  MmioWrite32 (PMU_PWR_GATE_SFTCON, PMU_PD_VO_DWN_ENA << 16);
 
   /* Configure MULTI-PHY 0 and 1 for USB3 mode (combphy1 feeds the USB 3.0 host port) */
   MultiPhySetMode (0, MULTIPHY_MODE_USB3);
